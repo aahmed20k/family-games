@@ -10,6 +10,40 @@ const WORDS = {
   'Events & holidays': ['Wedding', 'Birthday', 'Graduation', 'Eid', 'Thanksgiving', 'Picnic', 'Road trip', 'Camping', 'Baby shower', 'Sleepover', 'Concert', 'Job interview', 'Family reunion'],
 };
 
+
+// Two short clues per word, used by bots in typed-clue mode.
+const CLUES = {
+  Pizza: ['cheesy', 'slice'], Tacos: ['shell', 'Tuesday'], Sushi: ['raw', 'rolls'], Pancakes: ['syrup', 'flip'], 'Ice cream': ['scoop', 'cone'],
+  Burger: ['patty', 'bun'], Popcorn: ['movies', 'pop'], Spaghetti: ['noodles', 'meatballs'], Shawarma: ['wrap', 'garlic'], Waffles: ['squares', 'breakfast'],
+  Hummus: ['chickpeas', 'dip'], Biryani: ['rice', 'spicy'], Donut: ['glazed', 'hole'], Salad: ['greens', 'dressing'], Soup: ['bowl', 'spoon'],
+  Falafel: ['fried', 'balls'], Kebab: ['skewer', 'grill'], Cheesecake: ['creamy', 'dessert'],
+  Elephant: ['trunk', 'gray'], Penguin: ['tuxedo', 'ice'], Giraffe: ['neck', 'spots'], Shark: ['fin', 'teeth'], Kangaroo: ['pouch', 'hop'],
+  Owl: ['night', 'hoot'], Camel: ['hump', 'desert'], Dolphin: ['smart', 'splash'], Lion: ['mane', 'roar'], Snake: ['slither', 'hiss'],
+  Octopus: ['ink', 'arms'], Parrot: ['talks', 'feathers'], Bear: ['honey', 'hibernate'], Horse: ['saddle', 'gallop'], Cat: ['purr', 'whiskers'],
+  Frog: ['jump', 'pond'], Turtle: ['shell', 'slow'], Zebra: ['stripes', 'Africa'],
+  Beach: ['sand', 'waves'], Airport: ['gate', 'luggage'], Hospital: ['nurse', 'beds'], Library: ['quiet', 'books'], Mall: ['shops', 'escalator'],
+  Gym: ['weights', 'sweat'], Zoo: ['cages', 'animals'], School: ['class', 'bell'], Mosque: ['prayer', 'minaret'], Stadium: ['crowd', 'seats'],
+  Hotel: ['room', 'checkout'], Bakery: ['bread', 'oven'], Desert: ['dry', 'dunes'], Farm: ['barn', 'tractor'], Museum: ['exhibit', 'history'],
+  Bank: ['money', 'vault'], Park: ['swings', 'grass'], 'Movie theater': ['screen', 'tickets'],
+  Doctor: ['checkup', 'stethoscope'], Teacher: ['homework', 'class'], Firefighter: ['hose', 'truck'], Chef: ['kitchen', 'knife'], Pilot: ['cockpit', 'wings'],
+  Dentist: ['teeth', 'drill'], Plumber: ['pipes', 'leak'], 'Police officer': ['badge', 'siren'], Engineer: ['build', 'math'], Farmer: ['crops', 'cows'],
+  Barber: ['haircut', 'clippers'], Mechanic: ['engine', 'wrench'], Nurse: ['scrubs', 'shots'], Lawyer: ['court', 'case'], Astronaut: ['space', 'helmet'],
+  Photographer: ['camera', 'smile'],
+  Soccer: ['goal', 'kick'], Basketball: ['hoop', 'dribble'], Tennis: ['racket', 'serve'], Swimming: ['pool', 'laps'], Boxing: ['gloves', 'punch'],
+  Golf: ['hole', 'club'], Baseball: ['bat', 'innings'], Volleyball: ['net', 'spike'], Bowling: ['pins', 'strike'], Skiing: ['snow', 'slope'],
+  Cricket: ['wicket', 'bowler'], Wrestling: ['mat', 'pin'], Hockey: ['puck', 'ice'], Cycling: ['pedal', 'helmet'], 'Ping pong': ['paddle', 'table'],
+  Football: ['touchdown', 'helmet'],
+  Fridge: ['cold', 'leftovers'], Couch: ['cushions', 'nap'], Toothbrush: ['bristles', 'morning'], Microwave: ['beep', 'reheat'], Pillow: ['soft', 'bed'],
+  Mirror: ['reflection', 'glass'], 'Remote control': ['buttons', 'channel'], Vacuum: ['suck', 'carpet'], Lamp: ['light', 'bulb'], 'Washing machine': ['spin', 'laundry'],
+  Blanket: ['warm', 'cozy'], Oven: ['bake', 'hot'], Shower: ['water', 'soap'], Clock: ['time', 'tick'], Doorbell: ['ring', 'visitor'],
+  Bicycle: ['pedals', 'wheels'], Helicopter: ['blades', 'hover'], Train: ['tracks', 'station'], Submarine: ['underwater', 'periscope'], Motorcycle: ['helmet', 'vroom'],
+  Bus: ['stop', 'yellow'], Taxi: ['fare', 'meter'], Ambulance: ['siren', 'emergency'], Tractor: ['farm', 'plow'], Sailboat: ['wind', 'mast'],
+  Rocket: ['launch', 'space'], Skateboard: ['tricks', 'ramp'], Truck: ['haul', 'big'], 'Hot air balloon': ['basket', 'float'],
+  Wedding: ['vows', 'cake'], Birthday: ['candles', 'presents'], Graduation: ['cap', 'diploma'], Eid: ['moon', 'celebrate'], Thanksgiving: ['turkey', 'grateful'],
+  Picnic: ['basket', 'blanket'], 'Road trip': ['snacks', 'highway'], Camping: ['tent', 'campfire'], 'Baby shower': ['gifts', 'diapers'], Sleepover: ['pajamas', 'movies'],
+  Concert: ['stage', 'loud'], 'Job interview': ['resume', 'nervous'], 'Family reunion': ['cousins', 'photos'],
+};
+
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -33,6 +67,8 @@ function create(players, options = {}) {
     round: 0,
     usedWords: [],
   };
+  if (players.some(p => p.bot) && s.options.mode === 'spoken') throw new Error('Bots can only play Imposter with typed clues. Switch "Clues" to typed.');
+  s.bots = players.filter(p => p.bot).map(p => p.id);
   newRound(s, players);
   return s;
 }
@@ -119,6 +155,7 @@ function action(s, pid, a, ctx) {
       if (norm(text).includes(norm(s.word)) && !s.imposters.includes(pid)) throw new Error("Don't say the word itself!");
       s.clues.push({ id: pid, text });
       s.clueTurn++;
+      if (s.clueTurn >= s.order.length * 2) startVoting(s); // two laps of clues, then vote
       return;
     }
 
@@ -130,6 +167,7 @@ function action(s, pid, a, ctx) {
         if (!Object.keys(s.votes).length) throw new Error('Nobody has voted yet.');
         tally(s);
       } else if (s.phase === 'guess') score(s);
+      else if (s.phase === 'results') newRound(s, ctx.players);
       return;
 
     case 'vote':
@@ -155,6 +193,28 @@ function action(s, pid, a, ctx) {
     default:
       throw new Error('Unknown move.');
   }
+}
+
+function botMove(s, pid) {
+  if (!s.roster.includes(pid)) return null;
+  const isImp = s.imposters.includes(pid);
+  if (s.phase === 'reveal' && !s.seen[pid]) return { kind: 'seen' };
+  if (s.phase === 'clues' && s.options.mode === 'typed' && s.order[s.clueTurn % s.order.length] === pid) {
+    const used = new Set(s.clues.map(c => norm(c.text)));
+    let pool;
+    if (isImp) {
+      const words = s.options.hint ? WORDS[s.category] : Object.values(WORDS).flat();
+      pool = words.filter(w => w !== s.word).flatMap(w => CLUES[w] || []);
+    } else pool = CLUES[s.word] || [s.category.toLowerCase()];
+    const fresh = pool.filter(c => !used.has(norm(c)));
+    return { kind: 'clue', text: pick(fresh.length ? fresh : pool) };
+  }
+  if (s.phase === 'vote' && !s.votes[pid]) return { kind: 'vote', target: pick(s.roster.filter(id => id !== pid)) };
+  if (s.phase === 'guess' && isImp) {
+    const words = s.options.hint ? WORDS[s.category] : Object.values(WORDS).flat();
+    return { kind: 'guess', text: pick(words) };
+  }
+  return null;
 }
 
 function view(s, pid) {
@@ -188,4 +248,7 @@ function view(s, pid) {
   };
 }
 
-module.exports = { minPlayers: 3, maxPlayers: 10, create, action, view, WORDS };
+module.exports = {
+  minPlayers: 3, maxPlayers: 12, create, action, view, botMove, WORDS,
+  info: { name: 'Imposter', emoji: '🕵️', blurb: 'Everyone gets the secret word except the imposter. Bots need typed clues.' },
+};

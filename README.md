@@ -1,10 +1,28 @@
 # Family Game Night
 
-Multiplayer party games you play from your phones. One person starts a room, everyone else joins with the 4-letter code (or the share link).
+Multiplayer games you play from your phones. One person starts a room, everyone else joins with the 4-letter code (or the share link). The host can add bots to fill seats.
 
-Games:
-- **Imposter** (3–10 players): everyone gets the same secret word except the imposter. Give clues, vote, catch them. Clues can be spoken (same room) or typed (remote).
-- **Gem Market** (2–4 players): collect gems, buy cards that give permanent discounts, attract nobles, first to 15 points.
+## Games
+
+| Game | Players | Bots |
+| --- | --- | --- |
+| Imposter: everyone gets the secret word except the imposter | 3–12 | yes (typed clues) |
+| Would You Rather | 2–12 | yes |
+| Most Likely To | 3–12 | yes |
+| Family Trivia (paste your own questions too) | 1–12 | yes |
+| Bluff: fake answers to weird facts, find the truth | 3–10 | yes |
+| Same Page: one clue, guess the spot on a scale | 2–12 | yes |
+| Word Spies: two teams, spymasters give one-word clues | 4–12 | yes |
+| Spy Hunt: find the spy who doesn't know the location | 3–12 | no (spoken) |
+| Sketch It: draw and guess | 2–12 | no |
+| Draw Phone: telephone with drawings | 3–12 | no |
+| Color Clash (Uno-style) | 2–10 | yes |
+| Crazy Eights | 2–6 | yes |
+| Hearts | 4 | yes |
+| Spades (partners) | 4 | yes |
+| Gem Market (Splendor-style) | 2–4 | yes |
+
+If someone's phone dies mid-game, the host can open **Menu → Bot plays for them** so the game keeps going. When they reopen the link they get their seat back.
 
 ## Run locally
 
@@ -12,18 +30,16 @@ Games:
 npm install
 npm start
 ```
-Open http://localhost:3000 on a few browser tabs to try it.
+Open http://localhost:3000 in a few browser tabs.
 
-`npm test` runs simulated players through full games of both.
+`npm test` runs bots through full games of every bot-capable game, scripted checks of the drawing and spy games, and a networked test with simulated phones.
 
 ## Deploy on Render
 
-1. Push this folder to a GitHub repo.
-2. In Render: New → Blueprint → pick the repo. It reads `render.yaml` (free web service, `node server.js`).
-3. Share the `onrender.com` URL with the family.
+Render web service: build `npm install`, start `node server.js`, free instance. Pushing to `main` redeploys automatically.
 
-Free tier notes: the app sleeps after ~15 minutes idle, so the first visit takes about a minute to wake. Rooms live in memory, so a sleep or redeploy ends any open game.
+Free tier notes: the app sleeps after ~15 minutes idle (about a minute to wake). Rooms live in memory, so a restart or redeploy ends open games.
 
 ## Adding a game
 
-Create `games/<name>.js` exporting `{ minPlayers, maxPlayers, create(players, options), action(state, playerId, action, ctx), view(state, playerId) }`, register it in `server.js`, and add a view in `public/app.js`. The server holds the real game state and only sends each player what they're allowed to see.
+Create `games/<name>.js` exporting `{ minPlayers, maxPlayers, info, create(players, options, now), action(state, playerId, action, ctx), view(state, playerId) }` and optionally `botMove(state, botId, now)` and `tick(state, now)`. Register it in `games/index.js` and add a screen in `public/js/`. The server holds the real game state and only sends each player what they're allowed to see.

@@ -299,4 +299,45 @@ function view(s, pid) {
   };
 }
 
-module.exports = { minPlayers: 2, maxPlayers: 4, create, action, view, _payment: payment };
+// Simple greedy bot: buy the best affordable card, else gather gems toward the cheapest target, else reserve.
+function botMove(s, pid) {
+  if (s.phase === 'over') return null;
+  const p = s.players[s.turn];
+  if (p.id !== pid) return null;
+  if (s.phase === 'discard') {
+    const d = {};
+    let over = tokenCount(p) - MAX_TOKENS;
+    const order = [...COLORS].sort((a, b) => p.tokens[b] - p.tokens[a]);
+    for (const c of order) { const n = Math.min(over, p.tokens[c]); if (n) { d[c] = n; over -= n; } }
+    return { kind: 'discard', tokens: d };
+  }
+  if (s.phase === 'noble') return { kind: 'noble', id: s.pendingNobles[0] };
+  const buys = [];
+  for (const t of [1, 2, 3]) s.market[t].forEach((c, i) => c && payment(p, c) && buys.push({ c, a: { kind: 'buy', from: 'market', tier: t, index: i } }));
+  p.reserved.forEach(c => payment(p, c) && buys.push({ c, a: { kind: 'buy', from: 'reserved', id: c.id }, bonus: 0.5 }));
+  if (buys.length) {
+    const val = b => b.c.points * 3 + (b.bonus || 0) - Object.values(b.c.cost).reduce((x, y) => x + y, 0) * 0.1 + Math.random() * 0.3;
+    return buys.sort((x, y) => val(y) - val(x))[0].a;
+  }
+  // target the cheapest-to-finish visible card
+  const cards = [...s.market[1], ...s.market[2], ...s.market[3], ...p.reserved].filter(Boolean);
+  const short = c => COLORS.reduce((n, k) => n + Math.max(0, c.cost[k] - p.bonuses[k] - p.tokens[k]), 0);
+  const target = cards.sort((a, b) => short(a) - b.points * 0.5 - (short(b) - a.points * 0.5))[0];
+  const need = target ? COLORS.filter(k => target.cost[k] - p.bonuses[k] - p.tokens[k] > 0 && s.bank[k] > 0) : [];
+  const avail = COLORS.filter(k => s.bank[k] > 0);
+  if (tokenCount(p) <= 8 || avail.length) {
+    const picks = [...need, ...avail.filter(k => !need.includes(k)).sort(() => Math.random() - 0.5)].slice(0, Math.min(3, avail.length));
+    if (picks.length >= Math.min(3, avail.length) && picks.length) return { kind: 'take', colors: picks };
+  }
+  if (p.reserved.length < MAX_RESERVED && target && s.market[target.tier] && s.market[target.tier].includes(target)) {
+    return { kind: 'reserve', tier: target.tier, index: s.market[target.tier].indexOf(target) };
+  }
+  if (p.reserved.length < MAX_RESERVED && s.decks[1].length) return { kind: 'reserve', tier: 1, index: 'deck' };
+  if (avail.length) return { kind: 'take', colors: avail.slice(0, Math.min(3, avail.length)) };
+  return null;
+}
+
+module.exports = {
+  minPlayers: 2, maxPlayers: 4, create, action, view, botMove, _payment: payment,
+  info: { name: 'Gem Market', emoji: '💎', blurb: 'Collect gems, buy cards, attract nobles. First to 15 points.' },
+};

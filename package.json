@@ -1,11 +1,11 @@
 {
   "name": "family-games",
   "version": "1.0.0",
-  "description": "Multiplayer family game night: Gem Market and Imposter",
+  "description": "Multiplayer family game night: 15 party, card and board games with bots",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/sim.js"
+    "test": "node test/bots.js && node test/human.js && node test/sim.js"
   },
   "engines": {
     "node": ">=18"
