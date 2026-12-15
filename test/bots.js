@@ -52,6 +52,7 @@ const plan = [
   ['imposter', 5, { mode: 'typed' }], ['wyr', 4], ['likely', 4], ['trivia', 3], ['bluff', 4], ['samepage', 4],
   ['wordspies', 4], ['wordspies', 6], ['colorclash', 2], ['colorclash', 5], ['crazy8', 4], ['hearts', 4], ['spades', 4],
   ['gems', 2], ['gems', 4],
+  ['ludo', 2], ['ludo', 4], ['mafia', 5], ['mafia', 9], ['holdem', 2], ['holdem', 6],
 ];
 let fail = 0;
 for (const [t, n, o] of plan) {

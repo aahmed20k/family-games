@@ -19,4 +19,7 @@ module.exports = {
   hearts: tricks.hearts,
   spades: tricks.spades,
   gems: require('./gems'),
+  ludo: require('./ludo'),
+  mafia: require('./mafia'),
+  holdem: require('./holdem'),
 };

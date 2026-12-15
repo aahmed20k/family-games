@@ -273,3 +273,35 @@ canvas.static { aspect-ratio: 1; height: auto; border-radius: 12px; background: 
 .tcenter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ffffff80; font-size: 12px; }
 .bidgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 8px 0; }
 .bidgrid button { padding: 10px 0; }
+
+/* ludo */
+svg.ludo { width: 100%; display: block; border-radius: 12px; background: #fff; }
+.ltok.can { cursor: pointer; }
+.die { width: 64px; height: 64px; display: block; }
+.dicebox.rolled .die { animation: dieRoll .35s ease-out; }
+@keyframes dieRoll { 0% { transform: rotate(-90deg) scale(.6); } 100% { transform: none; } }
+.ludoseats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 14px; }
+.ldot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+/* mafia */
+.night { text-align: center; padding: 10px; border-radius: 10px; background: #1a1f3d; color: #c9d3ff; font-weight: 700; margin: 8px 0; }
+.mafiaroster { display: flex; flex-wrap: wrap; gap: 6px; }
+.mafiaroster span { background: var(--panel2); padding: 5px 10px; border-radius: 999px; font-size: 14px; }
+.mafiaroster span.dead { text-decoration: line-through; opacity: .5; }
+
+/* hold'em */
+.board { display: flex; gap: 5px; justify-content: center; margin: 10px 0 6px; }
+.board .pcard { width: 54px; height: 78px; font-size: 19px; }
+.pcard.slot { background: #ffffff10; border: 2px dashed #ffffff30; }
+.pcard.back { background: repeating-linear-gradient(45deg, #a33, #a33 5px, #822 5px, #822 10px); }
+.pcard.xs { width: 26px; height: 36px; font-size: 11px; border-width: 1px; }
+.pcard.xs .suit { font-size: 11px; }
+.potchip { display: inline-block; background: var(--gold); color: #222; font-weight: 800; padding: 5px 14px; border-radius: 999px; }
+.pseats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+.pseat { background: var(--panel); border-radius: 10px; padding: 7px 9px; font-size: 14px; }
+.pseat.active { box-shadow: 0 0 0 2px var(--accent); }
+.pseat.out { opacity: .45; }
+.pseat.winner, .panel.winner { box-shadow: 0 0 0 3px var(--gold); }
+.mini-cards { display: flex; gap: 3px; margin-top: 4px; }
+.mycards { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+.btn-d { display: inline-block; background: #fff; color: #222; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; text-align: center; line-height: 18px; font-weight: 800; }

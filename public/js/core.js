@@ -18,6 +18,7 @@ const ui = {
     imposter: { category: 'Random', imposters: 1, mode: 'spoken', hint: true },
     wyr: { rounds: 10 }, likely: { rounds: 10 }, trivia: { count: 10, custom: '', onlyCustom: false },
     bluff: { rounds: 6 }, samepage: { rounds: 0 }, spyhunt: { minutes: 8 }, sketch: { rounds: 2 }, spades: { target: 300 },
+    mafia: { dayMinutes: 3, reveal: true }, holdem: { chips: 1000 },
   },
   joinCode: new URLSearchParams(location.search).get('room') || '',
   drawing: false,
@@ -169,6 +170,11 @@ const OPTION_SPECS = {
   spyhunt: [['minutes', 'Minutes per round', [[5, '5'], [8, '8'], [10, '10']]]],
   sketch: [['rounds', 'Rounds (everyone draws once per round)', [[1, '1'], [2, '2'], [3, '3']]]],
   spades: [['target', 'Play to', [[200, '200'], [300, '300'], [500, '500']]]],
+  mafia: [
+    ['dayMinutes', 'Daytime discussion', [[2, '2 minutes'], [3, '3 minutes'], [5, '5 minutes'], [8, '8 minutes']]],
+    ['reveal', 'Show role when someone is out?', [[true, 'Yes'], [false, 'No (harder)']]],
+  ],
+  holdem: [['chips', 'Starting chips (play money)', [[500, '500'], [1000, '1,000'], [5000, '5,000']]]],
 };
 
 function lobbyView() {
