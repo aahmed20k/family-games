@@ -290,6 +290,7 @@ function view(s, pid) {
       tokenCount: tokenCount(p),
       bonuses: p.bonuses,
       cardCount: p.cards.length,
+      cards: p.cards.map(c => ({ id: c.id, color: c.color, points: c.points, tier: c.tier })),
       nobles: p.nobles,
       points: p.points,
       reserved: p.reserved.map(c =>
