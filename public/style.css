@@ -305,3 +305,24 @@ svg.ludo { width: 100%; display: block; border-radius: 12px; background: #fff; }
 .mini-cards { display: flex; gap: 3px; margin-top: 4px; }
 .mycards { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
 .btn-d { display: inline-block; background: #fff; color: #222; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; text-align: center; line-height: 18px; font-weight: 800; }
+
+/* chat */
+.chatbtn { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; font-size: 24px; background: var(--accent); box-shadow: 0 6px 18px #0009; z-index: 30; padding: 0; }
+.badge { position: absolute; top: -4px; right: -4px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.chatpeek { position: fixed; right: 80px; bottom: calc(26px + env(safe-area-inset-bottom)); max-width: 60vw; background: #111; color: #fff; padding: 8px 12px; border-radius: 14px 14px 4px 14px; font-size: 14px; z-index: 30; box-shadow: 0 4px 14px #0008; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chatpanel { position: fixed; left: 0; right: 0; bottom: 0; height: 72vh; max-width: 560px; margin: 0 auto; background: var(--panel); border-radius: 18px 18px 0 0; z-index: 45; display: flex; flex-direction: column; box-shadow: 0 -8px 30px #000a; padding-bottom: env(safe-area-inset-bottom); }
+.chathead { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 6px; }
+.chatlist { flex: 1; overflow-y: auto; padding: 6px 12px; display: flex; flex-direction: column; gap: 2px; -webkit-overflow-scrolling: touch; }
+.cmsg { display: flex; flex-direction: column; align-items: flex-start; margin-top: 6px; }
+.cmsg.cont { margin-top: 1px; }
+.cmsg.mine { align-items: flex-end; }
+.cname { font-size: 12px; color: var(--muted); margin: 0 0 2px 8px; }
+.bubble { background: var(--panel2); padding: 8px 12px; border-radius: 16px; max-width: 80%; overflow-wrap: anywhere; font-size: 15px; line-height: 1.35; }
+.cmsg.mine .bubble { background: var(--accent); color: #fff; }
+.bubble.big { background: none !important; font-size: 34px; padding: 0 4px; }
+.cmsg.sys { align-items: center; color: var(--muted); font-size: 12px; margin: 8px 0; }
+.quick { display: flex; gap: 4px; padding: 6px 10px 0; overflow-x: auto; }
+.quick button { padding: 6px 10px; font-size: 18px; background: var(--panel2); flex: none; }
+.chatinput { padding: 8px 10px 10px; }
+.chatinput input { font-size: 16px; }
+#app { padding-bottom: 90px; }

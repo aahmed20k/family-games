@@ -25,6 +25,8 @@ Multiplayer games you play from your phones. One person starts a room, everyone 
 | Mafia: app narrates night and day; mafia, doctor, detective, villagers | 5–12 | yes |
 | Texas Hold'em (play chips, blinds double every 15 hands) | 2–9 | yes |
 
+**Room chat:** tap the 💬 button in the lobby or during any game. Late joiners see the recent messages. The chat lives only in the server's memory, so it disappears when the room closes or the server restarts.
+
 If someone's phone dies mid-game, the host can open **Menu → Bot plays for them** so the game keeps going. When they reopen the link they get their seat back.
 
 ## Run locally

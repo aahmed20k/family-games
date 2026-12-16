@@ -74,6 +74,17 @@ function ensureHost(room) {
   if (next) room.hostId = next.id;
 }
 
+// ---------- chat ----------
+const CHAT_MAX = 150;
+function chatPush(room, msg) {
+  room.chat = room.chat || [];
+  const m = { id: (room.chatSeq = (room.chatSeq || 0) + 1), t: Date.now(), ...msg };
+  room.chat.push(m);
+  if (room.chat.length > CHAT_MAX) room.chat.shift();
+  io.to(room.code).emit('chat', m);
+}
+const sysMsg = (room, text) => chatPush(room, { sys: true, text });
+
 // ---------- bots ----------
 function scheduleBots(room) {
   if (!room.game || room.botTimer) return;
@@ -145,6 +156,7 @@ io.on('connection', socket => {
     socket.data.roomCode = room.code;
     socket.data.playerId = player.id;
     socket.join(room.code);
+    socket.emit('chat_history', room.chat || []);
   }
 
   socket.on('create_room', ({ name } = {}, cb) => {
@@ -174,11 +186,25 @@ io.on('connection', socket => {
       while (taken.has(nm.toLowerCase())) nm = `${base.slice(0, 13)} ${n++}`;
       player = { id: newId(), token: newId(), name: nm, connected: true };
       room.players.push(player);
+      sysMsg(room, `${nm} joined`);
     }
     attach(room, player);
     ensureHost(room);
     reply(cb, { ok: true, code: room.code, token: player.token });
     broadcast(room);
+  });
+
+  socket.on('chat_send', ({ text } = {}, cb) => {
+    const { room, player } = current();
+    if (!room || !player) return reply(cb, { ok: false, error: 'Not in a room.' });
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!clean) return reply(cb, { ok: false });
+    const now = Date.now();
+    player.chatTimes = (player.chatTimes || []).filter(t => now - t < 10000);
+    if (player.chatTimes.length >= 8) return reply(cb, { ok: false, error: 'Slow down a little!' });
+    player.chatTimes.push(now);
+    chatPush(room, { from: player.id, name: player.name, text: clean });
+    reply(cb, { ok: true });
   });
 
   socket.on('add_bot', (_, cb) => {
@@ -224,6 +250,7 @@ io.on('connection', socket => {
       return reply(cb, { ok: false, error: e.message });
     }
     reply(cb, { ok: true });
+    sysMsg(room, `${player.name} started ${mod.info.name}`);
     broadcast(room);
   });
 
@@ -280,6 +307,7 @@ io.on('connection', socket => {
     if (!room || !player) return reply(cb, { ok: true });
     if (room.game) { player.connected = false; player.socketId = null; }
     else room.players = room.players.filter(p => p.id !== player.id);
+    sysMsg(room, `${player.name} left`);
     socket.leave(room.code);
     socket.data = {};
     if (!room.players.some(p => !p.bot)) { clearTimeout(room.botTimer); rooms.delete(room.code); }
